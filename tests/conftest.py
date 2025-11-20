@@ -1,12 +1,13 @@
 import pytest
 from core.driver import get_driver
+from core.screen_recorder import screen_recorder
 import os
 
 @pytest.fixture(scope="function")
 def driver(request):
     driver = get_driver()
     yield driver
-    # Teardown: capture screenshot on failure
+
     if hasattr(request.node, 'rep_call') and request.node.rep_call.failed:
         screenshots_dir = "screenshots"
         if not os.path.exists(screenshots_dir):

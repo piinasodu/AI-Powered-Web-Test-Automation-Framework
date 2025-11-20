@@ -1,31 +1,50 @@
-from core.base_page import BasePage
 import time
+import pytest
+from core.base_page import BasePage
+from core.screen_recorder import screen_recorder
+
+
+# Automatically capture screenshot on failure
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    result = outcome.get_result()
+
+    if result.when == "call" and result.failed:
+        driver = item.funcargs.get("driver")
+        if driver:
+            screenshot_name = f"screenshot_{item.name}.png"
+            driver.save_screenshot(screenshot_name)
+            print(f"\n[!] Saved screenshot: {screenshot_name}")
+
 
 def test_login(driver):
+    recorder = screen_recorder()
+    recorder.start_recording()
     driver.get("https://toolsherd.netlify.app")
-
     page = BasePage(driver)
 
-    # Try to find username input using AI description
-    username = page.find_with_ai("coding button")
-    if username:
-        username.click()
+   
+    # Improved: search for element using AI with retry + structured error
+ 
+
+    coding_button = page.find_with_ai("coding category button", retries=2)
+
+    if coding_button:
+        try:
+            coding_button.click()
+            print("[+] Successfully clicked Coding button")
+        except Exception as e:
+            pytest.fail(f"Found 'coding button' but click failed: {e}")
     else:
-        assert False, "coding button not found"
+        pytest.fail("AI could not locate 'coding button'")
 
-    # Try password field
-    #password = page.find_with_ai("password field")
-    #password.send_keys("password123")
+    time.sleep(3)
+    recorder.stop_recording()
+    recorder.save_video("my_test_video.avi")
 
-    # Try login button
-    #login_btn = page.find_with_ai("login button")
-    #login_btn.click()
-
-    time.sleep(8)
 
 def test_login_fail(driver):
     driver.get("https://toolsherd.netlify.app")
-
-    # Directly assert False to trigger failure and screenshot
-    assert False, "Intentional failure to test screenshot capture"
-    
+    # This test intentionally fails to test screenshot + logging
+    pytest.fail("Intentional failure to test screenshot capture")

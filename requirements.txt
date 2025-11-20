@@ -5,3 +5,7 @@ gpt4all
 pytest
 pytest-html
 pytest-selenium
+pyautogui
+opencv-python
+pillow
+pyscreeze

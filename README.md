@@ -61,4 +61,40 @@ Contains Pytest test files and configuration.
 3. View reports: Open `report.html` in a browser.
 4. Check screenshots in `screenshots/` for failed tests.
 
+## Recording Tests
+
+The framework includes a screen recorder to capture video of test execution for debugging or demonstration purposes.
+
+**Note:** Screen recording requires Python 3.12 or earlier due to Pillow compatibility issues with Python 3.13. If using Python 3.13, consider downgrading to Python 3.12 or using an alternative recording method.
+
+### Manual Recording
+To manually record a test:
+
+1. Import the screen recorder in your test file:
+   ```python
+   from core.screen_recorder import screen_recorder
+   ```
+
+2. In your test function, start recording at the beginning:
+   ```python
+   recorder = screen_recorder()
+   recorder.start_recording()
+   ```
+
+3. Perform your test actions.
+
+4. Stop recording and save the video at the end:
+   ```python
+   recorder.stop_recording()
+   recorder.save_video("my_test_video.avi")
+   ```
+
+Videos are saved in the `videos/` directory by default. You can customize the output directory and FPS when initializing the recorder:
+```python
+recorder = ScreenRecorder(fps=15, output_dir="custom_videos")
+```
+
+### Integrating into Test Fixtures
+For automatic recording on test failures, you can modify `tests/conftest.py` to start/stop recording around each test. This requires importing and using the recorder in the driver fixture.
+
 For more details, refer to `TODO.md` for planned enhancements.
